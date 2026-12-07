@@ -10,6 +10,7 @@
 6. [Terraform Import](https://github.com/106-Sam/DevSecOps/tree/main/Terraform#6-terraform-import)
 7. [RDS using Secret Manager](https://github.com/106-Sam/DevSecOps/tree/main/Terraform#7-rds-using-secret-manager)
 8. [Provisioner in Terraform](https://github.com/106-Sam/DevSecOps/tree/main/Terraform#8-provisioner-in-terraform)
+9. [Terraform For Each](https://github.com/106-Sam/DevSecOps/tree/main/Terraform#9-terraform-for-each)
 
 
 
@@ -1046,4 +1047,140 @@ The terraform taint command marks a specific infrastructure resource in your sta
 `terraform taint <stateFileResource>` 
 `terraform untaint <stateFileResource>`
 
-## Terraform For Each
+## 9. Terraform For Each
+
+
+### count
+
+#### Why do we use count in terraform ?
+- we use `count` to create resource with identical configuration
+- count uses `list` datatype.
+
+for example, EC2 instance in place of count, i give it 2, both EC2 instance get created with the same configurations.
+
+### for each
+
+_note:_ We cannot create availability zones.
+
+- We use `for each`, to create resource which are non-identical configuration like cpu requirement for different EC2 Instances. 
+- The advantages of `for each` is that we can write our own values.
+- `for each` uses both `sets` & `map`
+
+filename: ec2.tf
+```hcl 
+
+resource "aws_instance" "server"{
+  for_each = var.instances
+
+  ami = "ami-xxxxxx"
+  instance_type = each.value.instance_type
+  subnet_id = aws_subnet.public.id
+  vpc_security_groups_ids = [
+      aws_default_security_group.main.id
+  ]
+  key_name = "xyz"
+  associate_public_ip_address = true
+  depends_on = [
+      aws_default_route_table.main
+  ]
+  tags = {
+      Name = each.value.name
+      Environment = each.key
+  }
+}
+
+```
+
+filename: variable.tf
+```hcl 
+
+variable "instances"{
+  type = map(object({
+      instance_type = string
+      name = string
+}))
+
+default = {
+  web = {
+    instance_type = "t3.micro"
+    name = "Web-server"
+  }
+
+  app = {
+    instance_type = "t3.small"
+    name = "app-server"
+  }
+
+  db = {
+    instance_type = "t3.medium"
+    name = "db-server"
+  }
+
+}}
+
+```
+
+filename: output.tf
+```hcl
+
+output "ec2_details"{
+
+    value = {
+
+        for name, instance in aws_instance.servers : name => {
+
+            instance_id = instance.id
+            instance_type = instance.instace_type
+            public_ip = instance.public_ip
+            private_ip = instance.private_ip
+        }
+    }
+}
+
+```
+### drift
+
+Whenever we create any resource via Terraform, the related information is stored in the statefile. And if we changed any value from the aws console manually like for example CPU. It will be showing as changes therefore it is called drift
+
+- Created EC2 resource with t3.micro using the terraform code 
+- now changed it to t3.small via GUI AWS Console 
+- Terraform will detect the configuration change.And changes it back to t3.micro
+
+
+
+
+### life cycle
+
+- If you want terraform to ignore some of the manual changes you can use lifecycle to make it ignore that part.
+
+filename: ec2.tf
+```hcl 
+
+resource "aws_instance" "server"{
+  for_each = var.instances
+
+  ami = "ami-xxxxxx"
+  instance_type = each.value.instance_type
+  subnet_id = aws_subnet.public.id
+  vpc_security_groups_ids = [
+      aws_default_security_group.main.id
+  ]
+  key_name = "xyz"
+  associate_public_ip_address = true
+  depends_on = [
+      aws_default_route_table.main
+  ]
+  
+  lifecycle {
+      ignore_changes = [
+          tags
+      ]
+      prevent_destory = true
+      create_before_destroy = true
+  }
+
+}
+
+```
+
+`terraform destory -target aws_instances.servers` - You won't be able to destory it as we have added protection from lifeecycle.
