@@ -3,7 +3,9 @@
 Index of Content
 
 1. [Day 1 - Ansible Introduction](https://github.com/106-Sam/DevSecOps/tree/main/Ansible#day-1---ansible-introduction)
-2. [Day 2 - ]()
+2. [Day 2 - AD-HOC Commands](https://github.com/106-Sam/DevSecOps/tree/main/Ansible#day-2---ad-hoc-commands)
+3. [Day 3 - Ansible Playbook](https://github.com/106-Sam/DevSecOps/tree/main/Ansible#day-3---ansible-playbok)
+4. [Day 4 - Ansible Roles](https://github.com/106-Sam/DevSecOps/tree/main/Ansible#day-4---ansible-roles)
 
 
 
@@ -127,4 +129,49 @@ Run it:
 - we can all the bash commands as modules.
 
 
-## Day 2 -
+#### Best way to create passwordless authentication
+
+`ssh-keygen -t rsa/ed25519 -f ~/.ssh/ansible_key -C "ansible"` - it creates ssh keys .pub mean public key other one is private key.
+
+- If using jumpserver copy the private key to Bastion server.
+
+  `scp -i <.pemfile> <sourcePATH> <user>@<bastionIP>:<destinationPath>`
+
+  example: `scp -i Kali.pem ~/.ssh/ansible_keys <user>@<bastionIP>:~/.ssh/id_rsa`
+
+  or 
+
+  `ssh-add <.pemfile>`
+  `scp <sourcePATH> <user>@<bastionIP>:<destinationPATH>`
+
+- Give permission (optional only if it shows errors)
+
+  `ssh <user>@<bastionIP> "chmod 600 ~/.ssh/id_rsa`
+
+- Now copy public keys to to private servers
+
+  `ssh-add <.pemfile>` - if already added/used no need
+
+  `ssh-copy-id -i <Public_key.pub> -o ProxyJump=<user>@<bastionIP> <user>@<privateSERVER>` - this -o flag for only if using Jumpserver.
+
+  `ssh-copy-id -i ~/.ssh/ansible_key.pub -o ProxyJump=ec2-user@bastionIP ubuntu@privateServerIP`
+
+  
+  or (use it if not using jumpserver)
+
+  `ssh-copy-id -i ~/.ssh/ansible_key.pub ubuntu@privateIP`
+
+  - To connect via Jumpserver & normal way
+  
+    `ssh -i kali.pub -J <user>@<bastionIP> <user>@<privateIP>` - If using JUMPserver
+
+    or 
+
+    `ssh - <user>@1<privateIP>` - If not using it.
+
+
+## Day 2 - AD-HOC Commands
+
+## Day 3 - Ansible Playbook
+
+## Day 4 - Ansible Roles
