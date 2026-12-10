@@ -8,6 +8,21 @@ Index of Content
 4. [Day 4 - Ansible Roles](https://github.com/106-Sam/DevSecOps/tree/main/Ansible#day-4---ansible-roles)
 
 
+## Ansible Cheatsheet
+
+#### Basic commands
+
+- To list out all the host irrespective of the groups.
+
+`ansible --list-hosts all`
+
+- To list out hosts of particiular inventory group.
+
+`ansible --list-hosts <groupName>`
+
+- To run the ansible playbook yaml file.
+  `ansible-playbook <playbook.yamlfile>`
+
 
 
 ## Day 1 - Ansible Introduction
@@ -171,6 +186,106 @@ Run it:
 
 
 ## Day 2 - AD-HOC Commands
+
+- Install Ansible and change the folders ownership to the user.
+- setup ssh passwordless authentication. 
+
+`ssh-keygen`
+
+`ssh-copy-id <user>@<ansibleworknodeip>`
+
+- We can write the inventory file in the Host file and also seperate. 
+
+filename: /etc/anisble/hosts
+``` ansible
+[groupName]
+<ipaddress of workernode>
+```
+`ansible --list-hosts all`
+
+- we call linux commands as modules or collection.
+
+- AD-HOC commands are used to execute commands immediately without the need of writing the YAML files and etc.
+
+Officical Doc commands - [link](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/index.html#plugins-in-ansible-builtin)
+
+- It uses python interpreter to execute the commands.
+
+- To execute the linux command in a specific group. (command module)
+
+`ansible -m command -a "ls" ng1` 
+
+- For copy module (source path & destination is required as per the official builitin ansible commands)
+
+`ansible ng1 -m copy -a "src=/etc/ansible/hosts dest=~/hosts"`
+
+- File module (https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/file_module.html#ansible-collections-ansible-builtin-file-module) Dest path required
+
+`ansible ng1 -m file -a "dest=~/newfile mode=777 owner=ansible group=ansible state=directory"`
+
+as `state=directory` means creating a directory in the destination path.
+
+- to delete the directory `state=absent` 
+
+`ansible ng1 -m file -a "dest=~/newfile state=absent"`
+
+![alt text](files/image1.png)
+
+If there is servers in the different VPC we need to establish a transit gateway and VPC Peering.
+
+- To execute the shell command we use SHELL MODULES 
+
+`ansible ng1 -m shell -a 'df -h' --become`
+
+`df -h` - is used to see the disk free space 
+
+--become is for sudo (root privilege)
+
+- To use apt manager we use [APT MODULE](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/apt_module.html)
+
+`ansible ng1 -m apt -a 'name=nginx state=latest' --become` 
+
+latest means installing
+absent means uninstalling
+
+`ansible ng1 -m apt -a 'name=nginx state=absent purge=yes' --become`
+
+absent means uninstalling
+
+- To start and stop the services
+
+`ansible ng1 -m service -a 'name=nginx state=started enabled=yes' --become`
+
+`ansible ng1 -m service -a 'name=nginx state=stopped' --become`
+
+#### Playbook syntax
+
+filename: pb1.yaml
+``` yaml
+---
+- name: print message 
+  host: ng1
+  task:
+    - name: Update apt package cache
+      debug: 
+        msg: "Hello task1 executed!!!!"
+
+```
+
+`ansible-playbook pb1.yaml`
+
+```yaml 
+---
+- name: FOLDER Creation
+  hosts: ng1
+  task: 
+    - name: create a directory named 'NewDir'
+        file: path=~/NewDir state=directory
+  
+```
+
+`ansible-playbook pb2.yaml`
+
 
 ## Day 3 - Ansible Playbook
 
