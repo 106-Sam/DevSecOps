@@ -23,6 +23,15 @@ Index of Content
 - To run the ansible playbook yaml file.
   `ansible-playbook <playbook.yamlfile>`
 
+- To pass seperate inventory file.
+  `ansible-playbook -i <inventory.ini_file> <playbook.ymlfile>`
+
+- To know the setup module (ad-hoc) prints gathered facts
+  `anisble-playbook -m setup <groupName>`
+
+- To list all the tasks
+
+`ansible-playbook <yamlfile.yml> --list-tasks`
 
 
 ## Day 1 - Ansible Introduction
@@ -288,5 +297,310 @@ filename: pb1.yaml
 
 
 ## Day 3 - Ansible Playbook
+
+#### Copy content to a file
+
+filename: pb3.yaml
+```yaml
+---
+- hosts:ng1 
+  task:
+    - name: Copy content to file
+      copy: content="Hello World \n" dest=/home/azadmin/test1.txt
+```
+
+- If we want to pass seperate `inventory` file for the host we can use `inventory.ini`
+
+filename: inventory.ini
+
+```text
+[ng1]
+172.16.0.5
+```
+
+`ansible-playbook -i inventory.ini pb3.yml`
+
+#### Copy file from one place to another
+
+```yaml
+---
+- hosts: ng1
+  become: true
+  tasks:
+    - name: Copy file to destination path
+      copy: 
+        src=/etc/ansible/hosts 
+        dest=~/host
+```
+
+`ansible-playbook -i inventory.ini pb4.yml`
+
+#### Multile Modules (get url, command, file)
+
+```yaml
+- hosts: ng1 
+  become: true
+  gather_facts: no
+  tasks: 
+    - name: Download Tomcat
+      get_url: url=https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.61/bin/apache-tomcat-10.1.61-deployer.tar.gz dest=/home/ubuntu
+
+    - name: Extract the downloaded tomcat file
+      command: tar -xvf apache-tomcat-10.1.61-deployer.tar.gz
+
+    - name: Move the Tomcat directory to a smaller one
+      command: mv apache-tomcat-10.1.61-deployer tomcat
+
+    - name: Change ownership and group of the Tomcat directory
+      file: path=~/tomcat owner=ubuntu group=ubuntu mode=755 state=directory recurse=yes
+
+```
+
+`ansible-playbook -i inventory.ini pb5.yml`
+
+
+#### Variable Configuration
+
+filename: pb6.yml
+```yml
+---
+- hosts: ng1
+  vars: 
+    greeting: Hello World!
+
+  tasks:
+    - name: greeting with variable example
+      debug:
+        msg: "{{ greeting }}"
+
+```
+
+`ansible-playbook -i inventory.ini pb6.yml`
+
+
+```yml
+- name: demo on play level variables
+  hosts: localhost    # we use 'localhost' to run something on the ansible server not the nodes
+  connection: local   #it will not ask for username and password
+  vars:
+    COURSE: Ansible
+    TRAINER: "Krishna Reddy"
+    DURATION: "150HRS"
+  tasks:
+    - debug: 
+        msg: "Hi, I am learning {{ COURSE }}, Trainer is {{ TRAINER }}, Duration is {{ DURATION }}"
+```
+
+- We need to use connection as a local as it has to use worker nodes ansible server if not it will not execute as it uses internal ansible server. Though it uses SSH 
+
+```yml
+- name: demo on play level variables
+  hosts: sg1 
+  connection: local   #it will not ask for username and password
+  vars:
+    COURSE: Ansible
+    TRAINER: "Krishna Reddy"
+    DURATION: "150HRS"
+  tasks:
+    - debug: 
+        msg: "Hi, I am learning {{ COURSE }}, Trainer is {{ TRAINER }}, Duration is {{ DURATION }}"
+```
+
+#### Seperate Course.yml file for Variables
+
+filename: course.yml
+```yml
+
+COURSE: "Ansible"
+TRAINER: "Krishna Reddy"
+DURATION: "150 HRS"
+```
+
+- now create original yaml and call this variable file into this yaml
+
+filename: pb8.yaml
+```yml
+
+- name: demo on vars file
+  host: ng1
+  vars_file: 
+    - course.yml
+  tasks: 
+    - name: print variable information
+      debug:
+        msg: "Hi, I am learning {{ COURSE }}, Trainer is {{ TRAINER }}, Duration is {{ DURATION }}"
+```
+
+`ansible-playbook -i inventory.ini pb8.yaml`
+
+#### variable prompts
+
+```yml
+- name: demo on prompt
+  hosts: ng1
+  vars_prompt:
+    - name: username
+      prompt: "Please enter username"
+      private: false
+
+    - name: password
+      prompt: "Please enter password"
+      private: true
+
+  tasks: 
+    - name: print information
+      debug: 
+        msg: "Username: {{ username }}, password: {{ password }}"
+
+```
+
+#### Ansible Variable List Example
+
+```yml
+- host: ng1
+  vars:
+    continents:
+      - Africa
+      - Asia
+      - South America
+      - North America
+      - Europe
+
+  tasks:
+
+    - name: Ansible Variabe List Example
+        debug: 
+          msg: "{{ continents [1] }}"
+```
+
+Additionally, you can have a list or an array of variables as shown: To list all the items on the list, use the with items modules. This will loop through all the values in the array.
+
+#### with_items
+
+```yml 
+- host: ng1 
+  vars:
+    continents: [Africa, Asia, South America, North America, Europe]
+
+  tasks: 
+    - name: Ansible List with_items Example
+      debug: 
+        msg: "{{ items }}"
+      with_items: 
+        - {{ continents }}
+```
+
+```yml 
+- host: ng1
+  tasks: 
+    - name: Ansible create multiple files example
+      file:  
+        path: "{{item}}"
+        state: touch 
+        mode: 0775
+      with_items: 
+        - sami.log
+        - softw.txt
+        - config.ini
+```
+
+```yml 
+- host: ng1
+  tasks: 
+    - name: multiple file with key value location, mode
+      file: 
+        path: "{{item.location}}"
+        state: touch
+        mode: "{{item.mode}}"
+      with_items: 
+        - { location: 'filex.txt', mode: '566' }
+        - { location: 'filey.txt', mode='666' }
+
+```
+
+```yml
+- host: ng1
+  vars: 
+    - sw: [tree, git, maven]
+
+  tasks: 
+    - name: ansible list loop
+      apt: 
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - "{{ sw }}"
+
+```
+
+```yml
+- host: ng1
+  tasks:
+    - name: creating multiple directories
+      file: 
+        path={{item}} state=directory
+      with_items: 
+        - /home/ubuntu/sam1
+        - /home/ubuntu/sam2
+        - /home/ubuntu/sm3
+
+```
+
+
+```yml
+- host: ng1
+  vars: 
+    Tree: 
+      k1: 'v1'
+      k2: 'v2'
+      k3: 'v3'
+
+  tasks: 
+    - name: Ansible with key value pari list 
+      debug: 
+        msg: "{{ Tree.k1 }}"
+
+```
+
+#### print gathered facts and setup modules
+
+`ansible -m setup ng1`
+
+```yml
+
+- name: print gathered facts
+  host: ng1
+  
+  tasks: 
+    - name: print gathered facts
+      debug: 
+        msg: "{{ ansible_facts }}"
+
+    - name: 
+      debug: 
+        msg: "{{ ansible_os_family }}"
+```
+
+#### Install package as per the OS Family
+
+```yml
+
+- host: ng1
+  tasks: 
+    - name: java install redhat
+      yum: 
+        name: java-1.8.0-openjdk
+        state: present
+      become: yes
+      when: ansible_os_family == "RedHat"
+
+    - name: java install debian
+      apt:
+        name: openjdk-8-jdk
+        state: present
+      become: yes
+      when: ansible_os_family == "Debian"
+
+```
 
 ## Day 4 - Ansible Roles
