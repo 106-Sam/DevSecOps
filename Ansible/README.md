@@ -29,9 +29,23 @@ Index of Content
 - To know the setup module (ad-hoc) prints gathered facts
   `anisble-playbook -m setup <groupName>`
 
-- To list all the tasks
+- To list all the tasks and their tags
 
 `ansible-playbook <yamlfile.yml> --list-tasks`
+
+- To execute the specified tags
+
+  `ansible-playbook <yamlfile.yml> --tags "<tag1name>,.....<tagNname>"`
+
+- To skip the specified tags and run other tags
+  
+  `ansible-playbook <yamlfile.yml> --skip-tags "<tag1name>,.....<tagNname>"`
+
+- To initiate ansible role directory
+  
+  `ansible-galaxy init <roleName>`
+
+
 
 
 ## Day 1 - Ansible Introduction
@@ -604,3 +618,191 @@ Additionally, you can have a list or an array of variables as shown: To list all
 ```
 
 ## Day 4 - Ansible Roles
+
+#### Ansible Tags & Execution
+
+```yml
+- host: ng1
+  become: yes
+  tasks: 
+    - name: task1 
+      debug: 
+        msg: "task1 is executed"
+      tags: tag1
+
+    - name: task2
+      debug: 
+        msg: "task2 is executed"
+      tags: tag2
+
+    - name: task3
+      debug: 
+        msg: "task3 is executed"
+      tags: tag3
+    
+    - name: task4
+      debug: 
+        msg: "task4 is executed"
+      tags: tag4
+```
+
+- to list out the tasks and tags
+
+  `ansible-playbook pb1.yml --list-tasks`
+
+- to execute the specified tags
+
+  `ansible-playbook pb1.yml --tags "tag2, tag4"`
+
+- to skip the specified tags and run other tags
+  
+  `ansible-playbook pb1.yml --skip-tags "tag3"`
+
+```yml
+
+- host: ng1 
+  become: yes
+  taskS: 
+    - name: installing tree tool
+      apt: 
+        name: tree
+      tags: install
+    
+    - name: uninstalling tree tool
+      apt: 
+        name: tree
+      tags: uninstall
+
+```
+
+`ansible-playbook pb.yml --tags "install"`
+`ansible-playbook pb.yml --tags "uninstall"`
+
+
+#### Handler
+
+- HANDLER is kind of notification ==> it will only call when it do some changes on remote env
+
+```yml 
+- host: ng1
+  gather_facts: no
+  tasks: 
+    - name: task1
+      debug: 
+        msg: " Task1 is executed"
+      notify: hdl1
+
+  handlers:
+    - name: hdl1
+      debug: 
+        msg: " hdl1 is called !!"
+      become: yes       
+```
+
+```yml 
+- host: ng1 
+  gather_facts: no
+  tasks: 
+    - name: Create Directory
+      file: path=~/temp113 state=directory mode=775 owner=sam group=sam
+      notify: hdl1
+  
+  handlers:
+    - name: hdl1
+      debug: 
+        msg: "Created a directory on NG1"
+      become: yes
+```
+These handler gets trigger only when the there some work done. (if it is changed only then it gets notified.)
+
+
+
+#### Shell & Register Modules
+
+Shell module, I have list and store the output by using register module and I can use it wherever it required.
+
+```yml
+- host: ng1
+  tasks: 
+    - name: pwd of the directory
+      shell: ls
+      register: ls out
+    
+    - name: print output
+    ` debug: 
+        msg: "{{ ls out }}"
+
+```
+
+
+#### ROLES (include_tasks)
+
+- Roles are similar to the Terraform Modules
+- We will write a play book with the host and then call the nginx or other role. 
+- And when we execute the anisble playbook the nginx role will be installed in the particular host.
+
+
+`ansible-galaxy init nginxrole`
+
+![alt text](image2.png)
+
+ file: /etc/ansible/nginxrole/tasks/install.yaml
+```yaml
+
+- name: installing nginx server
+  apt: 
+    name: nginx
+    state: present  # absent here to uninstall
+```
+
+- we need to include the `install.yml` file in the `main.yml`. So it can run or we can write the installation script in the `main.yml` itself.
+
+file: /etc/ansible/nginxrole/tasks/main.yml
+
+```yml
+
+- include_tasks: install.yml
+
+```
+
+file: /etc/ansible/site.yaml
+```yml
+- host: ng1
+  become: yes
+  roles:
+    - nginxrole 
+```
+
+`ansible-playbook site.yaml`
+
+
+file: /etc/ansible/nginxrole/tasks/config.yml
+```yml
+- name: create the webpage index.html
+  copy: src=index.html dest=/var/www/html/index.html
+```
+
+- edit the `main.yml` file again to add the `config.yml`
+file: /etc/ansible/nginxrole/tasks/main.yml
+
+```yml
+
+- include_tasks: install.yml
+- include_tasks: config.yml
+
+```
+file: /etc/ansible/index.html
+```html
+<h1>Ansible node is working</h1>
+```
+ 
+`ansible-playbook site.yaml`
+
+
+- we can serve the website
+
+Here, we have created ansible roles manually but in the real time we get it from a website which is like a registry for ansible roles and we can download it from there.
+
+https://galaxy.ansible.com/ui/collections/ 
+
+but generally in companies we only write it and use ansible roles.
