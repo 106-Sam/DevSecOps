@@ -188,6 +188,8 @@ Run it:
 
 - Now copy public keys to to private servers
 
+  `eval "$(ssh-agent -s)"`
+
   `ssh-add <.pemfile>` - if already added/used no need
 
   `ssh-copy-id -i <Public_key.pub> -o ProxyJump=<user>@<bastionIP> <user>@<privateSERVER>` - this -o flag for only if using Jumpserver.
