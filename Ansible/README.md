@@ -746,7 +746,7 @@ Shell module, I have list and store the output by using register module and I ca
 
 `ansible-galaxy init nginxrole`
 
-![alt text](image2.png)
+![alt text](files/image2.png)
 
  file: /etc/ansible/nginxrole/tasks/install.yaml
 ```yaml
