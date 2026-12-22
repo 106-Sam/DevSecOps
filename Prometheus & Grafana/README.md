@@ -135,4 +135,43 @@ List doc [link](https://prometheus.io/download/)
 
 ## Day 2 - Node Exporter
 
+- Once we install a prometheus software on a machine it becomes prometheus server.
+- If workernode are in different Vnet/VPC than Prometheus. Hence, we need to do the VPC peering/transit gateway/VPN etc.
+- To add an worker node to `Prometheus server` we need to install `Node-Expoter` in the worker node.
+  
+  #### Node Exporter
+
+- The job of `Node Exporter` is to gather all metrics from this workernode and convert into Prometheus understandable format.
+  
+#### Installation of Node Exporter
+
+- Installation of Node Exporter [link](https://prometheus.io/download/#:~:text=f530dea75439c457863816f55224ee86986e6d6e68eb5ba820a0a4c6dcde39c1-,node_exporter,-Exporter%20for%20machine)
+- `wget` and extract the `.tar.gz file` and run the binary.
+- `scrape_config` from prometheus.yml that where we create the job by copyin the same format and editing it with the private Ip address of the node exporters with there port numbers. 
+- If its connected to prometheus GUI server, we need to get UP state. 
+- Every 15 seconds the data is scraped from the machines.
+- The default port number of Node_exporter is 9100.
+
+To detech the node exporter we need to create a service for node exporter or else, if we restart the server the node exporter will not start th node_exporter.
+
+Create a another worker node.
+
+
+#### Alert Manager
+
+Whenever there is an alert manager has to fire an alert 
+
+To downlaod alert manager 
+- go to https://prometheus.io/download/#:~:text=425a8f6abe9c251f3534803b45db1af59bda57449e2c294df3250b78085546a8-,alertmanager,-Prometheus%20Alertmanager
+
+- Install it via `wget` (we can install alert manager anywhere even in prometheus server or seperate server but if seperate server then we need to provide its IP address in the promethues server's YAML file.)
+- `cd` into alertmanager file after extracting `tar -xvf filename.tar.gz` 
+- Execute the alertmanager's binary file to start it. 
+- Default port number of AlertManager is 9093.
+- Now, we need to integrate the alertmanager with the prometheus server. By editing the `prometheus.yml` file, where alertmanager configuartion is mentioned. 
+- Under that alertmanager configurations, set the target to `localhost:9093` if installed on prometheus server. If not use `<Public/PrivateIPAddress>:9093` based on the established communication between them.
+- Restart the Prometheus after the alertmanagers configuration.
+
+We use this alert manager to send alert via mail, teams/slack channel or pagerduty.
+
 ## Day 3 - Alert Manager
