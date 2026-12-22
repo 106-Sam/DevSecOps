@@ -175,3 +175,31 @@ To downlaod alert manager
 We use this alert manager to send alert via mail, teams/slack channel or pagerduty.
 
 ## Day 3 - Alert Manager
+
+#### How to setup AlertManager to send notification to the Email
+
+- Setup Prometheus server and Node Exporter and update the `prometheus.yml` file.
+
+- Wget alertmanager from https://prometheus.io/download/ and Extract it then change the prometheus.yml file.
+
+- Restart the prometheus server if its already started.
+
+- PromptQL `up{job="node_exporter"} == 0` to know the down servers.
+
+- We need to write the alert rule default filename `first_rules.yml` or `second_rules.yml` . Incase we used other name then we need to change the name in `prometheus.yml` under rules_files: lines.
+
+filename: first_rules.yml
+``` yml
+groups: 
+  - name: node_alert
+    rules:
+      - alert: node_exporter_status
+        expr: up{job=="node_exporter" == 0} #node_exporter is the name given to nodes.
+        labels: 
+          severity: critical
+```
+
+- uncomment/rename the rules column 
+- after making the changes we always need to restart the prometheus server.
+- we can write multiple rules
+- now shutdown the node exporter server for demonstration.
