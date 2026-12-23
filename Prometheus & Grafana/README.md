@@ -126,7 +126,7 @@ List doc [link](https://prometheus.io/download/)
 
 - We need node exporter to install the other exporters. 
   
-![alt text](image3.png)
+![alt text](files/image3.png)
 
 - Installation of Node Exporter [link](https://prometheus.io/download/#:~:text=f530dea75439c457863816f55224ee86986e6d6e68eb5ba820a0a4c6dcde39c1-,node_exporter,-Exporter%20for%20machine)
 - `wget` and extract the `.tar.gz file`
