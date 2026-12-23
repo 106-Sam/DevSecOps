@@ -4,7 +4,7 @@
 
 1. [Day 1 - Prometheus Introduction](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-1---prometheus-introduction)
 2. [Day 2 - Node Exporter](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-2---node-exporter)
-3. [Day 3 - AlertManager and Grafana Configuration](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-3---alert-manager-and-grafana-configuration)
+3. [Day 3 - AlertManager and Grafana Configuration](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-3---alertmanager-and-grafana-configuration)
 
 
 ## Day 1 - Prometheus Introduction
