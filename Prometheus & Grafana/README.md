@@ -4,7 +4,7 @@
 
 1. [Day 1 - Prometheus Introduction](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-1---prometheus-introduction)
 2. [Day 2 - Node Exporter](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-2---node-exporter)
-3. [Day 3 - Alert Manager](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-3---alert-manager)
+3. [Day 3 - AlertManager and Grafana Configuration](https://github.com/106-Sam/DevSecOps/tree/main/Prometheus%20%26%20Grafana#day-3---alert-manager-and-grafana-configuration)
 
 
 ## Day 1 - Prometheus Introduction
@@ -174,7 +174,7 @@ To downlaod alert manager
 
 We use this alert manager to send alert via mail, teams/slack channel or pagerduty.
 
-## Day 3 - Alert Manager
+## Day 3 - AlertManager and Grafana Configuration
 
 #### How to setup AlertManager to send notification to the Email
 
@@ -203,3 +203,204 @@ groups:
 - after making the changes we always need to restart the prometheus server.
 - we can write multiple rules
 - now shutdown the node exporter server for demonstration.
+
+#### Email MSMTP applicatino setup:
+
+- We need to set this up in prometheus server (but first need to check if we are able to send the email via linux to Email.)
+
+`sudo apt update`
+`sudo apt install msmtp msmtp-mta mailutils -y`
+
+- Create the app-password in Google.
+  
+https://myaccount.google.com/apppasswords
+
+you need to verify you password/passkey. Tghen add you appname & click on create it will prompt the password. (store it somewhere safe). We basically require it for smtp password in `/etc/msmtprc
+
+- Create Global Config Files
+  
+filename: /etc/msmtprc
+
+```text
+
+defaults
+auth            on
+tls             on
+tls_trust_file  /etc/ssl/certs/ca-bundle.crt  #we haven't installed the certificates yet 
+logfile         /var/log/msmtp.log            #hence, using defaults cert.
+
+account         gmail
+host            smtp.gmail.com
+port            587
+from            samiabdul916@gmail.com
+user            samiabdul916@gmail.com
+password        <paste the above generated password>
+
+account default : gmail
+```
+
+- Set Secure, World-Readable Permissions
+
+`sudo chmod 644 /etc/msmtprc`
+
+- Create Logfile
+  
+`sudo touch /var/log/msmtp.log`
+`sudo chmod 666 /var/log/msmtp.log`
+
+- Install Certificates
+
+`apt update`
+`apt install -y ca-certificates msmtp msmtp-mta`
+`update-ca-certificates`
+
+- Verify certificates
+
+`ls -l /etc/ssl/certs/ca-certificates.crt`
+
+- modify /etc/msmtprc
+
+```text
+defaults
+auth            on
+tls             on
+tls_trust_file  /etc/ssl/certs/ca-certificates.crt
+logfile         /var/log/msmtp.log            
+
+account         gmail
+host            smtp.gmail.com
+port            587
+from            samiabdul916@gmail.com
+user            samiabdul916@gmail.com
+password        <paste the above generated password>
+
+account default : gmail
+```
+
+- Now test from ubuntu machine
+
+```bash
+{
+  echo "To: samiabdul916@gmail.com"
+  echo "Subject: test"
+  echo "Content-Type: text/html"
+  echo ""
+  echo "Hello Mail !!! Testing stuff"
+} | msmtp "samiabdul916@gmail.com"
+```
+
+- Now, we need to write a `alertmanager.yml` file to send mail for alerts
+
+filename: alertmanager.yml
+```
+global:
+  resolve_timeout: 5m
+  
+  # The default SMTP server (smarthost) and sender information
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'samiabdul916@gmail.com'
+  smtp_auth_username: 'samiabdul916@gmail.com'
+  
+  # use and APp password here, not your actual login password
+  smtp_auth_password: '<paste the above generated password>'
+  smtp_require_tls: true
+
+# The root route dictates where alerts are processed
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+    
+# Send all alerts to this receiver by default
+receiver: 'email-alerts'
+
+receivers:
+  - name: 'email-alerts'
+    email_configs: 
+    - to: '<emailtowhom@gmail.com>
+      # Optional: Send a follow-up  email when an alert tranitions back to healthy
+      send_resolved: true
+      headers:
+        subject: '[Critical] {{ .CommonLabels.alertname }} on {{ .CommonLabels.instance }}
+``` 
+
+- Restart the prometheus server if its already running
+
+- To check if the rules are written in correct way with syntax
+
+`promtool check rules <path-to-rule-file>`
+
+`./promtool check rules first_rules.yml`
+
+SUCCESS: means its good to go.
+
+- Stop the machine workernode/node_export machine
+- We can integrated it with the Pagerduty or any ticket tools.
+- Give it a try with Pagerduty it has 14 days trial.
+
+#### Grafana 
+
+We need to use Grafana for more visualisation for alert and all we need this same promtQL only.
+
+Same like AlertManager, Grafana tool can be installed in the Prometheus server or Seperate server.
+
+- Grafana default port is 3000
+
+**Installation of Grafana**
+
+```bash
+sudo apt update
+sudo apt install apt-transport-https wget gnupg
+
+sudo mkdir -p /etc/apt/keyrings
+wget -q -o /etc/apt/keyrings/grafana.asc https://apt.grafana.com/gpg-full.key
+sudo chmod 644 /etc/apt/keyrings/grafana.asc
+
+echo "deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main" | sudo tee /etc/apt/source.list.d/grafana.list 
+
+sudo apt update
+sudo apt install grafana -y
+
+sudo systemctl daemon-reload
+sudo systemctl enable grafana-server
+sudo systemctl start grafana-server
+```
+- after installation browse `http://<publicip>:3000` to verfiy the installation.
+- First, time login `username: admin` & `password: admin` and it will ask you to change the password.
+  
+- Grafana supports multiple application and one of the application is Prometheus.
+- In the left side tab, `add data source` > click `Prometheus` (we can other application which can be integrated)
+- Prometheus > Settings > Connection > add Prometheus server URL: http://<public_ip:9090>
+- Scroll down and save test.
+
+Now, Prometheus is successfully integrated with Grafana. We can add dashboards now.
+
+Top right --> New Dashboard > Last 5 minutes > click on Panel > Configure Visualization and again add a panel > Configure visualization.
+
+IN query select metric "up", Label filters to "job", Select value: "node_exporter".
+
+
+Instead of adding all of it, Grafana itself provides us themes. If we add them everything will be imported.
+
+https://grafana.com/grafana/dashboards/ - for grafana dashboard
+
+
+For node_exporter dashboard - https://grafana.com/grafana/dashboards/1860-node-exporter-full/
+
+- click `COPY ID to clipboard` 
+
+Now in place of adding new dashboard click Import Dashboard.
+There paste the ID there. and import
+
+Now it will take sometime get the details.
+
+we can test it by installing stress for CPU metrics test
+
+`apt install stress`
+
+after stress command check the jobs in the filters.
+
+- Grafana connect to Prometheus and Prometheus gets the data from node_exporter. Grafana cannot connect the node_exporter.
+
+minicube has prometheus basically to monitor the kubernetes pods.
