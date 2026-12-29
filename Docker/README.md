@@ -2,12 +2,12 @@
 
 Index of Content
 
-1. [Day 1 - Docker Introduction](https://github.com/106-Sam/DevSecOps/tree/dockerbranch/Docker#day-1---docker-introduction)
-2. [Day 2 - Container Operations](https://github.com/106-Sam/DevSecOps/tree/dockerbranch/Docker#day-2---container-operations)
-3. [Day 3 - Docker Networks](https://github.com/106-Sam/DevSecOps/tree/dockerbranch/Docker#day-3---docker-networks)
-4. [Day 4 - Docker Volume and Image Creation](https://github.com/106-Sam/DevSecOps/tree/dockerbranch/Docker#day-4---docker-volume-and-image-creation)
-5. [Day 5 - Multi Stage Dockerfile](https://github.com/106-Sam/DevSecOps/tree/dockerbranch/Docker#day-5---multi-stage-dockerfile)
-6. [Day 6 - ]
+1. [Day 1 - Docker Introduction](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-1---docker-introduction)
+2. [Day 2 - Container Operations](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-2---container-operations)
+3. [Day 3 - Docker Networks](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-3---docker-networks)
+4. [Day 4 - Docker Volume and Image Creation](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-4---docker-volume-and-image-creation)
+5. [Day 5 - Multi Stage Dockerfile](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-5---multi-stage-dockerfile)
+6. [Day 6 - ](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-6---copy-and-add-in-docker)
 
 
 ## Day 1 - Docker Introduction 
