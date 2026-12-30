@@ -289,7 +289,7 @@ docker push abdulsami106/samIMG:latest
 
 Whatever Image it might be or wherever it might be of it is created by using dockerfile.
 
-Dockerfile - It is a plain text file which we are going to write the instructions.
+*Dockerfile* - It is a plain text file which we are going to write the instructions.
 
 Dockerfile must be saved as "Dockerfile" it is case sensitive.
 
@@ -313,11 +313,38 @@ Dockerfile must be saved as "Dockerfile" it is case sensitive.
 > We don't hae to write/use all the instructions we only need to use the once that are needed.
 
 
+![alt text](files/image2.png)
+
 80% times we only have to write the dockerfiles.
 
 - The code developed by the developer should be converted into an Image.
 - So, whenever you use this Image to convert into a container automatically the application should start running.
 - And we can use this image in any environment like stage, uat, prod
+
+
+Filename: 
+```java
+public class sam{
+   public static void main(String[] args){
+      System.out.println("Hellow World");
+      System.out.printLN("reD")
+      System.out.print("WHITE)
+
+   }
+}
+
+```
+
+Filename: Dockerfile
+```dockerfile
+
+FROM eclipse-temurin:17-jdk
+COPY sam.java sam.java
+RUN javac sam.java
+CMD java sam
+
+```
+
 
 
 ## Day 6 - COPY and ADD in Docker
