@@ -260,7 +260,7 @@ docker image inspect ubuntu (one layer is add total 2)
 docker exec -it cont1 /bin/bash
 
 docker commit cont1 samIMG
-docker iamges
+docker images
 
 - create your account in hub.docker.com and auth 
 
@@ -279,6 +279,8 @@ docker push abdulsami106/samIMG:latest
 ### docker commit
 
 ![alt text](files/image1.png)
+
+- By default, Images can only be created by a running container but while creating image it pause the container for some amount of time. To make sure, it doesn't pause the container like a prod related container. We can use the `--no-pause` argument while using commit to build docker images.
 
 ## Day 5 - Multi Stage Dockerfile
 
