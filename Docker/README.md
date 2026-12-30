@@ -7,7 +7,10 @@ Index of Content
 3. [Day 3 - Docker Networks](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-3---docker-networks)
 4. [Day 4 - Docker Volume and Image Creation](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-4---docker-volume-and-image-creation)
 5. [Day 5 - Multi Stage Dockerfile](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-5---multi-stage-dockerfile)
-6. [Day 6 - ](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-6---copy-and-add-in-docker)
+6. [Day 6 - COPY and ADD in Docker ](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-6---copy-and-add-in-docker)
+7. [Day 7 - Dockerfile Build and Arguments](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-6---)
+8. [Day 8 - Docker Image Optimization](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-6---)
+9. [Day 9 - Multi Container Setup in Docker](https://github.com/106-Sam/DevSecOps/tree/main/Docker#day-6---)
 
 
 ## Day 1 - Docker Introduction 
@@ -318,3 +321,4 @@ Dockerfile must be saved as "Dockerfile" it is case sensitive.
 
 
 ## Day 6 - COPY and ADD in Docker
+
